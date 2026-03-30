@@ -6,7 +6,7 @@ import Courses from "./Courses";
 import CTA from "./CTA";
 import SectionWithSeam from "./SectionWithSeam";
 import Split from "./Split";
-import Stats from "./Stats";
+
 import Testimonials from "./Testimonials";
 
 const CRYSTAL = "/image copy.png";
@@ -279,7 +279,7 @@ export default function App() {
     <>
       <Hero scrollY={scrollY} />
 
-      <Stats />
+
 
       <SectionWithSeam>
         <Courses />
