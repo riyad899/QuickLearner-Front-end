@@ -1,6 +1,10 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useState, useEffect, useRef, useCallback } from "react";
+import { getCurrentUser, signOut } from "@/lib/auth/auth.service";
+import { Role } from "@/lib/auth/types";
 
 const css = `
 @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap');
@@ -80,7 +84,8 @@ const css = `
 .aiera-nav__right {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 18px;
+  margin-left: auto;
   flex-shrink: 0;
 }
 .aiera-nav__signin {
@@ -204,6 +209,159 @@ const css = `
   margin-top: 8px;
 }
 
+.aiera-nav__user {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid rgba(167,139,250,0.4);
+  background: rgba(167,139,250,0.12);
+  color: #d8c6ff;
+  text-decoration: none;
+  transition: all 0.2s;
+}
+
+.aiera-nav__user-button {
+  font: inherit;
+  padding: 0;
+  cursor: pointer;
+}
+
+.aiera-nav__user:hover {
+  border-color: rgba(167,139,250,0.75);
+  background: rgba(167,139,250,0.2);
+  color: #fff;
+}
+
+.aiera-nav__logout {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.82rem;
+  color: rgba(255,255,255,0.78);
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.16);
+  border-radius: 100px;
+  padding: 9px 18px;
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 0.02em;
+}
+
+.aiera-nav__logout:hover {
+  color: #fff;
+  border-color: rgba(255,255,255,0.35);
+  background: rgba(255,255,255,0.1);
+}
+
+.aiera-nav__profile-area {
+  position: relative;
+}
+
+.aiera-nav__profile-menu {
+  position: absolute;
+  top: calc(100% + 14px);
+  right: 0;
+  width: 320px;
+  border-radius: 20px;
+  border: 1px solid rgba(167,139,250,0.38);
+  background:
+    radial-gradient(ellipse 140% 80% at 0% 100%, rgba(139,92,246,0.17) 0%, transparent 60%),
+    radial-gradient(ellipse 120% 70% at 100% 0%, rgba(96,208,240,0.08) 0%, transparent 58%),
+    linear-gradient(180deg, rgba(18,10,42,0.98) 0%, rgba(10,6,28,0.98) 100%);
+  box-shadow: 0 24px 50px rgba(0,0,0,0.6);
+  padding: 18px 18px 14px;
+}
+
+.aiera-nav__profile-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.aiera-nav__profile-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  border: 1px solid rgba(167,139,250,0.45);
+  background: rgba(167,139,250,0.12);
+  color: #cfc0ff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+}
+
+.aiera-nav__profile-name {
+  color: rgba(255,255,255,0.92);
+  font-size: 0.96rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.aiera-nav__profile-email {
+  color: rgba(255,255,255,0.5);
+  font-size: 0.78rem;
+  line-height: 1.2;
+}
+
+.aiera-nav__profile-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 10px;
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  color: #f4f2ff;
+  text-decoration: none;
+  background: linear-gradient(135deg, #a78bfa, #6366f1);
+}
+
+.aiera-nav__profile-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.aiera-nav__profile-item {
+  border-top: 1px solid rgba(167,139,250,0.18);
+}
+
+.aiera-nav__profile-item-link,
+.aiera-nav__profile-item-button {
+  width: 100%;
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: rgba(255,255,255,0.84);
+  text-decoration: none;
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 0.93rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.aiera-nav__profile-item-link:hover,
+.aiera-nav__profile-item-button:hover {
+  color: #c4b5fd;
+}
+
+.aiera-nav__profile-badge {
+  color: #a78bfa;
+  font-size: 0.82rem;
+}
+
+.aiera-nav__profile-item-button.logout {
+  color: #e879f9;
+}
+
 /* Purple glow line under logo on scroll */
 .aiera-nav__logo-dot {
   display: inline-block;
@@ -235,20 +393,65 @@ const css = `
   .aiera-nav__signin {
     display: none;
   }
+  .aiera-nav__right {
+    gap: 10px;
+  }
   .aiera-nav__cta {
-    display: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 16px;
+    font-size: 0.76rem;
   }
   .aiera-nav__ham {
     display: flex;
   }
+
+  .aiera-nav__profile-area,
+  .aiera-nav__profile-menu {
+    display: none;
+  }
 }
 `;
 
-const LINKS = ["Course", "Tutorial", "Podcast", "About"];
+type NavLink = {
+  label: string;
+  href: string;
+};
+
+const BASE_LINKS: NavLink[] = [
+  { label: "Course", href: "/course" },
+  { label: "Tutorial", href: "#" },
+  { label: "Podcast", href: "#" },
+  { label: "About", href: "#" },
+];
+
+type ProfileMenuRoute = {
+  label: string;
+  href: string;
+  badge?: string;
+};
+
+const PROFILE_MENU_LINKS: ProfileMenuRoute[] = [
+  { label: "My Classes", href: "/dashboard/my-courses" },
+
+  { label: "Conceptual Sessions", href: "/conceptual-sessions" },
+  { label: "Settings", href: "/settings" },
+];
 
 export default function Navbar() {
+  const router = useRouter();
+  const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [userInitial, setUserInitial] = useState("U");
+  const [userName, setUserName] = useState("QuickLearner User");
+  const [userEmail, setUserEmail] = useState("user@quicklearner.com");
+  const [isAuthResolved, setIsAuthResolved] = useState(false);
+  const [userRole, setUserRole] = useState<Role | null>(null);
+  const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
+  const profileMenuRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -263,45 +466,234 @@ export default function Navbar() {
     return () => { document.body.style.overflow = ""; };
   }, [menuOpen]);
 
+  useEffect(() => {
+    if (!isProfileMenuOpen) {
+      return;
+    }
+
+    const handlePointerDown = (event: MouseEvent) => {
+      const target = event.target;
+      if (!(target instanceof Node)) {
+        return;
+      }
+      if (profileMenuRef.current?.contains(target)) {
+        return;
+      }
+      setIsProfileMenuOpen(false);
+    };
+
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setIsProfileMenuOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleEscape);
+
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [isProfileMenuOpen]);
+
+  const refetchCurrentUser = useCallback(async () => {
+    try {
+      const user = await getCurrentUser();
+      setIsAuthenticated(true);
+      setUserRole(user?.role ?? null);
+      if (user?.name) {
+        setUserName(user.name);
+      }
+      if (user?.email) {
+        setUserEmail(user.email);
+      }
+      const initial = user?.name?.trim()?.charAt(0)?.toUpperCase();
+      if (initial) {
+        setUserInitial(initial);
+      }
+    } catch {
+      setIsAuthenticated(false);
+      setUserRole(null);
+      setUserName("QuickLearner User");
+      setUserEmail("user@quicklearner.com");
+      setUserInitial("U");
+    } finally {
+      setIsAuthResolved(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    void refetchCurrentUser();
+  }, [pathname, refetchCurrentUser]);
+
+  useEffect(() => {
+    const onFocus = () => {
+      void refetchCurrentUser();
+    };
+
+    const onPageShow = () => {
+      void refetchCurrentUser();
+      router.refresh();
+    };
+
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        void refetchCurrentUser();
+      }
+    };
+
+    window.addEventListener("focus", onFocus);
+    window.addEventListener("pageshow", onPageShow);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
+    return () => {
+      window.removeEventListener("focus", onFocus);
+      window.removeEventListener("pageshow", onPageShow);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
+  }, [refetchCurrentUser, router]);
+
+  const handleLogout = async () => {
+    try {
+      await signOut();
+    } catch {
+    } finally {
+      setIsAuthenticated(false);
+      setUserRole(null);
+      setIsProfileMenuOpen(false);
+      setMenuOpen(false);
+      router.push("/");
+      router.refresh();
+    }
+  };
+
+  const navLinks: NavLink[] =
+    isAuthenticated && userRole === Role.STUDENT
+      ? [...BASE_LINKS, { label: "My Course", href: "/my-courses" }]
+      : BASE_LINKS;
+
   return (
     <>
       <style>{css}</style>
 
       {/* Mobile drawer */}
       <div className={`aiera-nav__drawer${menuOpen ? " open" : ""}`}>
-        {LINKS.map((l) => (
-          <a key={l} href="#" onClick={() => setMenuOpen(false)}>{l}</a>
+        {navLinks.map((link) => (
+          <Link key={link.label} href={link.href} onClick={() => setMenuOpen(false)}>
+            {link.label}
+          </Link>
         ))}
-        <div className="aiera-nav__drawer-actions">
-          <button className="aiera-nav__signin" style={{ fontSize: "0.9rem", padding: "11px 28px" }}
-            onClick={() => setMenuOpen(false)}>
-            Sign in
-          </button>
-          <button className="aiera-nav__cta" style={{ fontSize: "0.9rem", padding: "11px 28px" }}
-            onClick={() => setMenuOpen(false)}>
-            Get started
-          </button>
-        </div>
+        {!isAuthResolved ? null : isAuthenticated ? (
+          <div className="aiera-nav__drawer-actions">
+            <Link href="/my-profile" className="aiera-nav__user" onClick={() => setMenuOpen(false)}>
+              {userInitial}
+            </Link>
+            <button className="aiera-nav__logout" type="button" onClick={handleLogout}>
+              Logout
+            </button>
+          </div>
+        ) : (
+          <div className="aiera-nav__drawer-actions">
+            <Link
+              href="/signin"
+              className="aiera-nav__signin"
+              style={{ fontSize: "0.9rem", padding: "11px 28px" }}
+              onClick={() => setMenuOpen(false)}
+            >
+              Sign in
+            </Link>
+            <Link
+              href="/signup"
+              className="aiera-nav__cta"
+              style={{ fontSize: "0.9rem", padding: "11px 28px" }}
+              onClick={() => setMenuOpen(false)}
+            >
+              Sign up
+            </Link>
+          </div>
+        )}
       </div>
 
       <nav className={`aiera-nav${scrolled ? " scrolled" : ""}`}>
         {/* Logo */}
-        <a href="#" className="aiera-nav__logo">
+        <Link href="/" className="aiera-nav__logo">
           AI<em>Era</em>
           <span className="aiera-nav__logo-dot" />
-        </a>
+        </Link>
 
-        {/* Desktop links */}
-        <ul className="aiera-nav__links">
-          {LINKS.map((l) => (
-            <li key={l}><a href="#">{l}</a></li>
-          ))}
-        </ul>
-
-        {/* Right actions */}
+        {/* Right links + actions */}
         <div className="aiera-nav__right">
-          <button className="aiera-nav__signin">Sign in</button>
-          <button className="aiera-nav__cta">Get started</button>
+          <ul className="aiera-nav__links">
+            {navLinks.map((link) => (
+              <li key={link.label}>
+                <Link href={link.href}>{link.label}</Link>
+              </li>
+            ))}
+          </ul>
+
+          {!isAuthResolved ? null : isAuthenticated ? (
+            <>
+              <div className="aiera-nav__profile-area" ref={profileMenuRef}>
+                <button
+                  type="button"
+                  className="aiera-nav__user aiera-nav__user-button"
+                  aria-label="Open profile menu"
+                  aria-expanded={isProfileMenuOpen}
+                  onClick={() => setIsProfileMenuOpen((value) => !value)}
+                >
+                  {userInitial}
+                </button>
+
+                {isProfileMenuOpen && (
+                  <div className="aiera-nav__profile-menu">
+                    <div className="aiera-nav__profile-head">
+                      <div className="aiera-nav__profile-avatar">{userInitial}</div>
+                      <div>
+                        <p className="aiera-nav__profile-name">{userName}</p>
+                        <p className="aiera-nav__profile-email">{userEmail}</p>
+                      </div>
+                    </div>
+
+                    <Link href="/my-profile" className="aiera-nav__profile-cta" onClick={() => setIsProfileMenuOpen(false)}>
+                      View Profile
+                    </Link>
+
+                    <ul className="aiera-nav__profile-list">
+                      {PROFILE_MENU_LINKS.map((item) => (
+                        <li key={item.label} className="aiera-nav__profile-item">
+                          <Link
+                            href={item.href}
+                            className="aiera-nav__profile-item-link"
+                            onClick={() => setIsProfileMenuOpen(false)}
+                          >
+                            <span>{item.label}</span>
+                            {item.badge ? <span className="aiera-nav__profile-badge">{item.badge}</span> : null}
+                          </Link>
+                        </li>
+                      ))}
+
+                      <li className="aiera-nav__profile-item">
+                        <button
+                          type="button"
+                          className="aiera-nav__profile-item-button logout"
+                          onClick={handleLogout}
+                        >
+                          <span>Logout</span>
+                        </button>
+                      </li>
+                    </ul>
+                  </div>
+                )}
+              </div>
+            </>
+          ) : (
+            <>
+              <Link href="/signin" className="aiera-nav__signin">Sign in</Link>
+              <Link href="/signup" className="aiera-nav__cta">Sign up</Link>
+            </>
+          )}
+
 
           {/* Hamburger (mobile only) */}
           <button

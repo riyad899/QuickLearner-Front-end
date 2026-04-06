@@ -156,6 +156,15 @@ function Hero({ scrollY }: { scrollY: number }) {
   }, []);
 
   const [dot, setDot] = useState(0);
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 640px)");
+    const update = () => setIsMobile(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
 
   const TICKER_ITEMS = ["AI Engineering", "Prompt Mastery", "Ship with Claude", "LLM Fine-Tuning", "No-Code AI Apps", "Voice AI", "Computer Vision", "RAG Systems"];
 
@@ -176,8 +185,17 @@ function Hero({ scrollY }: { scrollY: number }) {
       </div>
 
       {/* Animated blob — parallaxes at mid layer speed */}
-      <div className="hero-blob" style={{ right: '6%', top: '10%', width: 500, height: 500, transform: `translateY(${midY * 0.5}px)` }}>
-        <svg viewBox="0 0 600 600" xmlns="http://www.w3.org/2000/svg" width="500" height="500">
+      <div
+        className="hero-blob"
+        style={{
+          right: '6%',
+          top: '10%',
+          width: 'min(500px, 72vw)',
+          height: 'min(500px, 72vw)',
+          transform: `translateY(${midY * 0.5}px)`,
+        }}
+      >
+        <svg viewBox="0 0 600 600" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
           <defs>
             <radialGradient id="blobGrad" cx="50%" cy="50%" r="50%">
               <stop offset="0%" stopColor="rgba(139,92,246,0.18)" />
@@ -216,7 +234,9 @@ function Hero({ scrollY }: { scrollY: number }) {
         <span className="hero-eyebrow">AI-Powered Education</span>
         <h1 className="hero-h1">
           Journey into Your<br />
-          <strong data-text="New Era"><RevealText text="New Era" delay={0.6} /></strong>
+          <strong data-text={isMobile ? undefined : "New Era"} className={isMobile ? "hero-no-glitch" : ""}>
+            {isMobile ? "New Era" : <RevealText text="New Era" delay={0.6} />}
+          </strong>
         </h1>
         <p className="hero-desc">
           The best AI builders discuss how they ship products, build websites with AI,

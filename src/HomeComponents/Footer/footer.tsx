@@ -158,8 +158,6 @@ const NAV_COLS = [
   },
 ];
 
-const TECH_PILLS = ["Claude API","GPT-4o","Gemini","Llama 3","Midjourney","Stable Diffusion","LangChain","Vercel AI","Next.js","Supabase"];
-
 /* ── SOCIAL SVG ICONS ── */
 const Icons = {
   twitter: <svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.737-8.835L1.254 2.25H8.08l4.253 5.622 5.912-5.622Zm-1.161 17.52h1.833L7.084 4.126H5.117Z"/></svg>,
@@ -179,7 +177,7 @@ function useFooterInView(ref: React.RefObject<HTMLElement | null>) {
     }, { threshold: 0.06, rootMargin: "0px 0px -20px 0px" });
     o.observe(el);
     return () => o.disconnect();
-  }, []);
+  }, [ref]);
   return vis;
 }
 
@@ -240,7 +238,7 @@ export default function Footer() {
               </form>
             ) : (
               <div className={`ft-news-success show`}>
-                You're in! Welcome to AIEra 🎉
+                You&apos;re in! Welcome to AIEra 🎉
               </div>
             )}
             <p style={{ fontSize: ".7rem", color: "rgba(255,255,255,.2)", marginTop: 10, paddingLeft: 4 }}>
@@ -255,7 +253,7 @@ export default function Footer() {
           <div className={`ft-brand ${sr("", 0)}`}>
             <a href="#" className="ft-logo">AI<em>Era</em></a>
             <p className="ft-tagline">
-              The platform where the world's best AI builders share how they ship products,
+              The platform where the world&apos;s best AI builders share how they ship products,
               automate workflows, and thrive in the age of AI.
             </p>
 
@@ -295,7 +293,7 @@ export default function Footer() {
           ))}
         </div>
 
-   
+
 
         {/* ── BOTTOM BAR ── */}
         <div className="ft-bottom">

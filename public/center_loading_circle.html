@@ -1,0 +1,138 @@
+
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    min-height:100vh;
+    background:#000;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    font-family:'DM Sans',sans-serif;
+    color:#fff;
+    gap:28px;
+  }
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@700&family=DM+Sans:wght@300;400&display=swap');
+
+  .scene{
+    position:relative;
+    width:120px;
+    height:120px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+
+  /* outermost slow ring */
+  .ring{
+    position:absolute;
+    inset:0;
+    border-radius:50%;
+    border:1.5px solid transparent;
+  }
+  .ring-1{
+    border-top-color:#a78bfa;
+    border-right-color:rgba(167,139,250,0.15);
+    border-bottom-color:rgba(167,139,250,0.05);
+    border-left-color:rgba(167,139,250,0.3);
+    animation:spin1 2.4s linear infinite;
+  }
+  .ring-2{
+    inset:14px;
+    border-top-color:rgba(96,208,240,0.9);
+    border-right-color:rgba(96,208,240,0.08);
+    border-bottom-color:rgba(96,208,240,0.25);
+    border-left-color:rgba(96,208,240,0.05);
+    animation:spin2 1.7s linear infinite reverse;
+  }
+  .ring-3{
+    inset:28px;
+    border-top-color:rgba(196,181,253,0.7);
+    border-right-color:rgba(196,181,253,0.4);
+    border-bottom-color:rgba(196,181,253,0.05);
+    border-left-color:rgba(196,181,253,0.15);
+    animation:spin1 1.1s linear infinite;
+  }
+
+  /* center dot */
+  .center-dot{
+    width:12px;
+    height:12px;
+    border-radius:50%;
+    background:#a78bfa;
+    position:relative;
+    z-index:2;
+    animation:dotPulse 1.8s ease-in-out infinite;
+  }
+  .center-dot::after{
+    content:'';
+    position:absolute;
+    inset:-6px;
+    border-radius:50%;
+    border:1px solid rgba(167,139,250,0.25);
+    animation:ripple 1.8s ease-out infinite;
+  }
+
+  /* orbiting dot on outer ring */
+  .orbit-dot{
+    position:absolute;
+    width:6px;
+    height:6px;
+    border-radius:50%;
+    background:#a78bfa;
+    top:0px;
+    left:50%;
+    transform:translateX(-50%);
+    transform-origin:50% 60px;
+    animation:spin1 2.4s linear infinite;
+    box-shadow:0 0 8px rgba(167,139,250,0.8);
+  }
+  .orbit-dot-2{
+    position:absolute;
+    width:4px;
+    height:4px;
+    border-radius:50%;
+    background:#60d0f0;
+    top:14px;
+    left:50%;
+    transform:translateX(-50%);
+    transform-origin:50% 46px;
+    animation:spin2 1.7s linear infinite reverse;
+    box-shadow:0 0 6px rgba(96,208,240,0.8);
+  }
+
+  @keyframes spin1{to{transform:rotate(360deg);}}
+  @keyframes spin2{to{transform:rotate(360deg);}}
+  @keyframes dotPulse{
+    0%,100%{transform:scale(1);opacity:1;}
+    50%{transform:scale(0.7);opacity:0.5;}
+  }
+  @keyframes ripple{
+    0%{transform:scale(1);opacity:0.5;}
+    100%{transform:scale(3);opacity:0;}
+  }
+
+  .label{
+    font-family:'Syne',sans-serif;
+    font-size:13px;
+    font-weight:700;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:rgba(255,255,255,0.35);
+    animation:textFade 1.8s ease-in-out infinite;
+  }
+  @keyframes textFade{
+    0%,100%{opacity:0.35;}
+    50%{opacity:0.7;}
+  }
+</style>
+
+<div class="scene">
+  <div class="ring ring-1"></div>
+  <div class="ring ring-2"></div>
+  <div class="ring ring-3"></div>
+  <div class="orbit-dot"></div>
+  <div class="orbit-dot-2"></div>
+  <div class="center-dot"></div>
+</div>
+<p class="label">Loading</p>

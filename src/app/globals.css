@@ -243,11 +243,48 @@ body{background:#000;color:#fff;font-family:'DM Sans',sans-serif;overflow-x:hidd
 @media(max-width:960px){
   .nav{padding:20px 24px;}
   .nav-links{display:none;}
-  .hero-left{max-width:100%;padding:0 24px 200px;}
+  .hero-left{max-width:100%;padding:96px 24px 180px;}
+  .hero-desc{max-width:36ch;}
   .podcast-aside{display:none;}
+  .hero-blob{opacity:.42;right:-8%;top:12%;}
+  .gc{display:none !important;}
+  .gc1,.gc5{display:block !important;}
+  .gc1{width:84px;height:68px;left:8%;top:58%;}
+  .gc5{width:92px;height:72px;left:63%;top:63%;}
+  .hero-glow{left:50%;width:90%;height:220px;}
+  .dots{left:24px;bottom:72px;}
   .stats{grid-template-columns:repeat(2,1fr);}
   .section,.tests-sec{padding:80px 24px;}
   .courses-grid,.test-grid{grid-template-columns:1fr;}
   .split{grid-template-columns:1fr;}
   .split-right{min-height:420px;}
+}
+
+@media(max-width:640px){
+  .hero{min-height:100svh;}
+  .hero-left{min-height:100svh;padding:86px 18px 170px;}
+  .hero-eyebrow{margin-bottom:20px;font-size:.62rem;letter-spacing:.14em;}
+  .hero-h1{font-size:clamp(2.45rem,12vw,3.5rem);margin-bottom:18px;}
+  .hero-h1 strong{display:inline-block;white-space:nowrap;}
+  .hero-h1 strong::before,.hero-h1 strong::after{display:none;}
+  .hero-no-glitch{color:#fff;}
+  .hero-desc{font-size:.86rem;line-height:1.7;margin-bottom:28px;max-width:32ch;}
+  .hero-btn{font-size:.82rem;padding:13px 26px;}
+  .hero-blob{opacity:.28;right:-16%;top:14%;}
+  .gc{display:none !important;}
+  .hero-glow{height:180px;filter:blur(26px);}
+  .hero-overlay{background:linear-gradient(180deg,rgba(0,0,0,.88) 0%,rgba(0,0,0,.68) 45%,rgba(0,0,0,.4) 100%);}
+  .dots{bottom:62px;left:18px;}
+  .dot{height:7px;}
+  .ticker-wrap{padding:10px 0;}
+  .ticker-item{padding:0 20px;gap:12px;font-size:.62rem;letter-spacing:.12em;}
+}
+
+@media(max-width:420px){
+  .hero-left{padding:82px 16px 164px;}
+  .hero-h1{font-size:clamp(2.25rem,11.6vw,3rem);line-height:1.08;}
+  .hero-desc{font-size:.84rem;max-width:30ch;}
+  .hero-btn{padding:12px 22px;}
+  .hero-blob{right:-24%;top:18%;width:64vw;height:64vw;}
+  .ticker-item{padding:0 16px;font-size:.58rem;}
 }
