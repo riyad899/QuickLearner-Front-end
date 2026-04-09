@@ -23,7 +23,7 @@ import {
   QueryClientProvider,
 } from "@tanstack/react-query";
 import { startGoogleSignIn, signInWithEmailAndPassword } from "@/lib/auth/auth.service";
-import { AppUser } from "@/lib/auth/types";
+import { AppUser, Role } from "@/lib/auth/types";
 
 /* ─── types ─── */
 interface SignInFields {
@@ -45,6 +45,22 @@ interface SignInProps {
 
 async function signInApi(data: SignInFields): Promise<AuthUser> {
   return signInWithEmailAndPassword(data);
+}
+
+function getPostAuthRedirectPath(user: AuthUser): string {
+  if (user.role === Role.STUDENT) {
+    return "/";
+  }
+
+  if (user.role === Role.INSTRUCTOR) {
+    return "/instructor/dashboard";
+  }
+
+  if (user.role === Role.ADMIN || user.role === Role.SUPER_ADMIN) {
+    return "/admin/dashboard";
+  }
+
+  return "/";
 }
 
 /* ─── validation ─── */
@@ -325,7 +341,7 @@ function SignInForm({ onSuccess, onNavigateSignUp }: SignInProps) {
           return;
         }
 
-        router.push("/");
+        router.push(getPostAuthRedirectPath(user));
       }, 1200);
     },
     onError: (error) => {
@@ -366,7 +382,7 @@ function SignInForm({ onSuccess, onNavigateSignUp }: SignInProps) {
   const serverError = mutation.error instanceof Error ? mutation.error.message : null;
 
   const handleGoogleSignIn = () => {
-    startGoogleSignIn();
+    startGoogleSignIn(`${window.location.origin}/`);
   };
 
   return (

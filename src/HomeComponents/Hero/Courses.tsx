@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, type CSSProperties } from "react";
+import { useRef } from "react";
+import { useRouter } from "next/navigation";
 import TiltCard from "./TiltCard";
 import { useInView, useMultiLayerParallax } from "./hooks";
 
@@ -8,6 +9,7 @@ import { useInView, useMultiLayerParallax } from "./hooks";
 
 const COURSES = [
   {
+    slug: "ai-engineering-claude-api",
     tag: "New",
     tc: "new",
     name: "Build Websites with AI — Zero to Launch",
@@ -17,12 +19,13 @@ const COURSES = [
     av: "SC",
     price: 0,
     glyph: "◈",
-    thumbClass: "thumb-v",
+    thumbSrc: "/homePageCoursePhotos/BuildSaasAiZerorohero.png",
     glyphClass: "glyph-v",
     accentColor: "#7c3aed",
     enrollLabel: "Enroll for Free",
   },
   {
+    slug: "prompt-mastery",
     tag: "Popular",
     tc: "pop",
     name: "Prompt Engineering Masterclass",
@@ -33,12 +36,13 @@ const COURSES = [
     price: 79,
     orig: 149,
     glyph: "✦",
-    thumbClass: "thumb-b",
+    thumbSrc: "/homePageCoursePhotos/promptEnginering.png",
     glyphClass: "glyph-b",
     accentColor: "#3b82f6",
     enrollLabel: "Enroll Now →",
   },
   {
+    slug: "ship-saas-claude",
     tag: "Live",
     tc: "live",
     name: "AI Product Strategy & Launch",
@@ -49,12 +53,13 @@ const COURSES = [
     price: 149,
     orig: 299,
     glyph: "⬡",
-    thumbClass: "thumb-g",
+    thumbSrc: "/homePageCoursePhotos/AiproductStrategy.png",
     glyphClass: "glyph-g",
     accentColor: "#10b981",
     enrollLabel: "Reserve Seat →",
   },
   {
+    slug: "llm-fine-tuning",
     tag: "New",
     tc: "new",
     name: "AI Image Generation for Designers",
@@ -65,12 +70,13 @@ const COURSES = [
     price: 49,
     orig: 99,
     glyph: "⊛",
-    thumbClass: "thumb-r",
+    thumbSrc: "/homePageCoursePhotos/AiimageGeneration.png",
     glyphClass: "glyph-r",
     accentColor: "#f43f5e",
     enrollLabel: "Enroll Now →",
   },
   {
+    slug: "voice-ai-engineering",
     tag: "Popular",
     tc: "pop",
     name: "LLM Fine-tuning & Deployment",
@@ -81,12 +87,13 @@ const COURSES = [
     price: 129,
     orig: 249,
     glyph: "⟁",
-    thumbClass: "thumb-o",
+    thumbSrc: "/homePageCoursePhotos/LLMFineTuning.png",
     glyphClass: "glyph-o",
     accentColor: "#f59e0b",
     enrollLabel: "Enroll Now →",
   },
   {
+    slug: "no-code-ai-apps",
     tag: "Live",
     tc: "live",
     name: "No-Code AI App Builder Bootcamp",
@@ -96,7 +103,7 @@ const COURSES = [
     av: "JO",
     price: 0,
     glyph: "◎",
-    thumbClass: "thumb-c",
+    thumbSrc: "/homePageCoursePhotos/NOCodeAiApp.png",
     glyphClass: "glyph-c",
     accentColor: "#06b6d4",
     enrollLabel: "Reserve Seat →",
@@ -107,12 +114,17 @@ const COURSES = [
 
 export default function Courses() {
   const ref = useRef<HTMLDivElement>(null);
+  const router = useRouter();
   const vis = useInView(ref);
   const { bgY, midY, contentY } = useMultiLayerParallax(ref, {
     bg: 0.2,
     mid: 0.12,
     content: 0.05,
   });
+
+  const goToCourseDetails = (slug: string) => {
+    router.push(`/course/${slug}`);
+  };
 
   return (
     <section className="section" id="courses" ref={ref}>
@@ -150,16 +162,28 @@ export default function Courses() {
 
           return (
             <div
-              key={index}
+              key={course.slug}
               style={{ transform: `translate3d(0, ${cardOffset}px, 0)` }}
+              onClick={() => goToCourseDetails(course.slug)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  goToCourseDetails(course.slug);
+                }
+              }}
+              role="link"
+              tabIndex={0}
+              aria-label={`Open course details for ${course.name}`}
             >
               <TiltCard
                 className={`c-card sr sr-up${vis ? ` in delay-${index + 1}` : ""}`}
               >
                 {/* ── Thumbnail ── */}
                 <div className="c-thumb">
-                  {/* Gradient background */}
-                  <div className={`c-thumb-bg ${course.thumbClass}`} />
+                  <div
+                    className="c-thumb-photo"
+                    style={{ backgroundImage: `url(${course.thumbSrc})` }}
+                  />
 
                   {/* Grid texture */}
                   <div className="c-thumb-grid" />
@@ -167,29 +191,17 @@ export default function Courses() {
                   {/* Gradient fade to card body */}
                   <div className="c-thumb-overlay" />
 
-                  {/* Tag badge */}
+                  {/* Tag badge
                   <span className={`c-tag ${course.tc}`}>
                     {course.tc === "live" && (
                       <span className="live-dot" />
                     )}
                     {course.tag}
-                  </span>
+                  </span> */}
 
                   {/* Duration pill */}
                   <span className="c-dur-pill">⏱ {course.dur}</span>
 
-                  {/* Hero glyph */}
-                  <div
-                    className={`c-thumb-glyph ${course.glyphClass}`}
-                    style={
-                      {
-                        "--glow": course.accentColor,
-                        filter: `drop-shadow(0 0 28px ${course.accentColor}99)`,
-                      } as CSSProperties
-                    }
-                  >
-                    {course.glyph}
-                  </div>
                 </div>
 
                 {/* ── Body ── */}
@@ -239,6 +251,7 @@ export default function Courses() {
                     {/* Enroll button */}
                     <button
                       className="c-enroll"
+                      onClick={() => goToCourseDetails(course.slug)}
                     >
                       {course.enrollLabel}
                     </button>
@@ -277,22 +290,17 @@ export default function Courses() {
           flex-shrink: 0;
           margin: -1px -1px 0 -1px;
         }
-        .c-thumb-bg {
+        .c-thumb-photo {
           position: absolute;
           inset: 0;
+          background-size: cover;
+          background-position: center;
+          background-repeat: no-repeat;
           transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
         }
-        .c-card:hover .c-thumb-bg {
+        .c-card:hover .c-thumb-photo {
           transform: scale(1.06);
         }
-
-        /* Thumbnail gradient themes */
-        .thumb-v { background: linear-gradient(135deg, #0f0527 0%, #1e0a4f 40%, #0a1f3a 100%); }
-        .thumb-b { background: linear-gradient(135deg, #001a2e 0%, #003a5c 40%, #00182a 100%); }
-        .thumb-g { background: linear-gradient(135deg, #021a0f 0%, #043d22 40%, #001a10 100%); }
-        .thumb-r { background: linear-gradient(135deg, #1f0a0a 0%, #3d1414 40%, #1a0505 100%); }
-        .thumb-o { background: linear-gradient(135deg, #1f1100 0%, #3d2400 40%, #1a0e00 100%); }
-        .thumb-c { background: linear-gradient(135deg, #00191f 0%, #003545 40%, #00131a 100%); }
 
         /* Grid texture overlay */
         .c-thumb-grid {
@@ -317,28 +325,6 @@ export default function Courses() {
             rgba(12, 12, 15, 0.92) 100%
           );
         }
-
-        /* Hero glyph */
-        .c-thumb-glyph {
-          position: absolute;
-          z-index: 3;
-          font-size: 68px;
-          line-height: 1;
-          left: 50%;
-          top: 50%;
-          transform: translate(-50%, -58%);
-          transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-          user-select: none;
-        }
-        .c-card:hover .c-thumb-glyph {
-          transform: translate(-50%, -64%) scale(1.12);
-        }
-        .glyph-v { color: #a78bfa; }
-        .glyph-b { color: #60a5fa; }
-        .glyph-g { color: #34d399; }
-        .glyph-r { color: #f87171; }
-        .glyph-o { color: #f59e0b; }
-        .glyph-c { color: #22d3ee; }
 
         /* Tag badge */
         .c-tag {

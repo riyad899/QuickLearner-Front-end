@@ -89,21 +89,22 @@ const css = `
   flex-shrink: 0;
 }
 .aiera-nav__signin {
-  font-family: 'DM Sans', sans-serif;
-  font-size: 0.82rem;
-  color: rgba(255,255,255,0.5);
-  background: none;
-  border: 1px solid rgba(255,255,255,0.12);
+  font-family: 'Syne', sans-serif;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #050505;
+  background: #ffffff;
+  border: 1px solid rgba(255,255,255,0.9);
   border-radius: 100px;
   padding: 9px 22px;
   cursor: pointer;
-  transition: color 0.2s, border-color 0.2s, background 0.2s;
-  letter-spacing: 0.02em;
+  transition: background 0.2s, transform 0.2s;
+  letter-spacing: 0.03em;
+  text-decoration: none;
 }
 .aiera-nav__signin:hover {
-  color: #fff;
-  border-color: rgba(255,255,255,0.3);
-  background: rgba(255,255,255,0.04);
+  background: #ece7ff;
+  transform: translateY(-1px);
 }
 
 /* CTA button */
@@ -233,6 +234,113 @@ const css = `
   border-color: rgba(167,139,250,0.75);
   background: rgba(167,139,250,0.2);
   color: #fff;
+}
+
+.aiera-nav__notify {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.2);
+  background: rgba(255,255,255,0.06);
+  color: rgba(255,255,255,0.9);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.aiera-nav__notify-area {
+  position: relative;
+}
+
+.aiera-nav__notify:hover {
+  border-color: rgba(167,139,250,0.6);
+  background: rgba(167,139,250,0.18);
+  color: #fff;
+}
+
+.aiera-nav__notify-dot {
+  position: absolute;
+  top: 6px;
+  right: 7px;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #a78bfa;
+  box-shadow: 0 0 10px rgba(167,139,250,0.8);
+}
+
+.aiera-nav__notify-panel {
+  position: absolute;
+  top: calc(100% + 14px);
+  right: 0;
+  width: 390px;
+  max-height: min(70vh, 560px);
+  overflow-y: auto;
+  border-radius: 20px;
+  border: 1px solid rgba(167,139,250,0.34);
+  background:
+    radial-gradient(ellipse 130% 70% at 0% 100%, rgba(139,92,246,0.12) 0%, transparent 60%),
+    linear-gradient(180deg, rgba(20,11,49,0.98) 0%, rgba(11,7,31,0.98) 100%);
+  box-shadow: 0 24px 56px rgba(0,0,0,0.62);
+  padding: 14px 14px 10px;
+}
+
+.aiera-nav__notify-panel::-webkit-scrollbar {
+  width: 8px;
+}
+
+.aiera-nav__notify-panel::-webkit-scrollbar-thumb {
+  background: rgba(167,139,250,0.35);
+  border-radius: 999px;
+}
+
+.aiera-nav__notify-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.aiera-nav__notify-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 10px;
+  border-bottom: 1px solid rgba(255,255,255,0.09);
+}
+
+.aiera-nav__notify-item:last-child {
+  border-bottom: none;
+}
+
+.aiera-nav__notify-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid rgba(255,255,255,0.2);
+  background: linear-gradient(135deg, rgba(255,131,96,0.95), rgba(255,90,126,0.9));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.aiera-nav__notify-title {
+  margin: 0;
+  color: rgba(255,255,255,0.95);
+  font-size: 0.92rem;
+  line-height: 1.35;
+  font-weight: 600;
+}
+
+.aiera-nav__notify-time {
+  display: block;
+  margin-top: 6px;
+  color: rgba(255,255,255,0.6);
+  font-size: 0.78rem;
 }
 
 .aiera-nav__logout {
@@ -407,9 +515,20 @@ const css = `
     display: flex;
   }
 
-  .aiera-nav__profile-area,
+  .aiera-nav__drawer .aiera-nav__signin {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .aiera-nav__notify-area,
+  .aiera-nav__notify-panel,
   .aiera-nav__profile-menu {
     display: none;
+  }
+
+  .aiera-nav__profile-area {
+    display: inline-flex;
   }
 }
 `;
@@ -432,11 +551,39 @@ type ProfileMenuRoute = {
   badge?: string;
 };
 
+type NotificationItem = {
+  id: string;
+  title: string;
+  time: string;
+};
+
+const CLIENT_AUTH_COOKIE_NAMES = ["accessToken", "refreshToken", "better-auth.session_token"];
+
+const hasClientVisibleAuthCookie = (): boolean => {
+  if (typeof document === "undefined") {
+    return false;
+  }
+
+  const cookies = document.cookie;
+  if (!cookies) {
+    return false;
+  }
+
+  return CLIENT_AUTH_COOKIE_NAMES.some((cookieName) =>
+    cookies.includes(`${cookieName}=`)
+  );
+};
+
 const PROFILE_MENU_LINKS: ProfileMenuRoute[] = [
   { label: "My Classes", href: "/dashboard/my-courses" },
 
   { label: "Conceptual Sessions", href: "/conceptual-sessions" },
   { label: "Settings", href: "/settings" },
+];
+
+const NOTIFICATIONS: NotificationItem[] = [
+  { id: "1", title: "Your course 'Intro to AI' has been approved!", time: "2h ago" },
+  { id: "2", title: "New comment on your course 'Data Science Basics'.", time: "5h ago" },
 ];
 
 export default function Navbar() {
@@ -451,13 +598,24 @@ export default function Navbar() {
   const [isAuthResolved, setIsAuthResolved] = useState(false);
   const [userRole, setUserRole] = useState<Role | null>(null);
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
+  const [isNotificationOpen, setIsNotificationOpen] = useState(false);
   const profileMenuRef = useRef<HTMLDivElement | null>(null);
+  const notificationMenuRef = useRef<HTMLDivElement | null>(null);
+  const shouldRetryAuthBootstrapRef = useRef(false);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
     return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    const referrer = document.referrer.toLowerCase();
+    shouldRetryAuthBootstrapRef.current =
+      referrer.includes("google") ||
+      referrer.includes("/auth/login/google") ||
+      referrer.includes("/auth/google");
   }, []);
 
   // lock body scroll when mobile menu open
@@ -467,7 +625,7 @@ export default function Navbar() {
   }, [menuOpen]);
 
   useEffect(() => {
-    if (!isProfileMenuOpen) {
+    if (!isProfileMenuOpen && !isNotificationOpen) {
       return;
     }
 
@@ -476,15 +634,17 @@ export default function Navbar() {
       if (!(target instanceof Node)) {
         return;
       }
-      if (profileMenuRef.current?.contains(target)) {
+      if (profileMenuRef.current?.contains(target) || notificationMenuRef.current?.contains(target)) {
         return;
       }
       setIsProfileMenuOpen(false);
+      setIsNotificationOpen(false);
     };
 
     const handleEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setIsProfileMenuOpen(false);
+        setIsNotificationOpen(false);
       }
     };
 
@@ -495,31 +655,48 @@ export default function Navbar() {
       document.removeEventListener("mousedown", handlePointerDown);
       document.removeEventListener("keydown", handleEscape);
     };
-  }, [isProfileMenuOpen]);
+  }, [isNotificationOpen, isProfileMenuOpen]);
 
   const refetchCurrentUser = useCallback(async () => {
-    try {
-      const user = await getCurrentUser();
-      setIsAuthenticated(true);
-      setUserRole(user?.role ?? null);
-      if (user?.name) {
-        setUserName(user.name);
+    const maxAttempts = shouldRetryAuthBootstrapRef.current ? 3 : 1;
+
+    for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+      try {
+        const user = await getCurrentUser();
+        setIsAuthenticated(true);
+        setUserRole(user?.role ?? null);
+        if (user?.name) {
+          setUserName(user.name);
+        }
+        if (user?.email) {
+          setUserEmail(user.email);
+        }
+        const initial = user?.name?.trim()?.charAt(0)?.toUpperCase();
+        if (initial) {
+          setUserInitial(initial);
+        }
+        setIsAuthResolved(true);
+        shouldRetryAuthBootstrapRef.current = false;
+        return;
+      } catch {
+        if (attempt < maxAttempts - 1) {
+          await new Promise((resolve) => {
+            setTimeout(resolve, 350 * (attempt + 1));
+          });
+          continue;
+        }
+
+        const hasAuthCookie = hasClientVisibleAuthCookie();
+        setIsAuthenticated(hasAuthCookie);
+        setUserRole(null);
+        setUserName("QuickLearner User");
+        setUserEmail("user@quicklearner.com");
+        setUserInitial("U");
       }
-      if (user?.email) {
-        setUserEmail(user.email);
-      }
-      const initial = user?.name?.trim()?.charAt(0)?.toUpperCase();
-      if (initial) {
-        setUserInitial(initial);
-      }
-    } catch {
-      setIsAuthenticated(false);
-      setUserRole(null);
-      setUserName("QuickLearner User");
-      setUserEmail("user@quicklearner.com");
-      setUserInitial("U");
-    } finally {
+
       setIsAuthResolved(true);
+      shouldRetryAuthBootstrapRef.current = false;
+      return;
     }
   }, []);
 
@@ -562,6 +739,7 @@ export default function Navbar() {
       setIsAuthenticated(false);
       setUserRole(null);
       setIsProfileMenuOpen(false);
+      setIsNotificationOpen(false);
       setMenuOpen(false);
       router.push("/");
       router.refresh();
@@ -603,14 +781,6 @@ export default function Navbar() {
             >
               Sign in
             </Link>
-            <Link
-              href="/signup"
-              className="aiera-nav__cta"
-              style={{ fontSize: "0.9rem", padding: "11px 28px" }}
-              onClick={() => setMenuOpen(false)}
-            >
-              Sign up
-            </Link>
           </div>
         )}
       </div>
@@ -634,13 +804,69 @@ export default function Navbar() {
 
           {!isAuthResolved ? null : isAuthenticated ? (
             <>
+
+              <div className="aiera-nav__notify-area" ref={notificationMenuRef}>
+                <button
+                  type="button"
+                  className="aiera-nav__notify"
+                  aria-label="Notifications"
+                  aria-expanded={isNotificationOpen}
+                  onClick={() => {
+                    setIsNotificationOpen((value) => !value);
+                    setIsProfileMenuOpen(false);
+                  }}
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path
+                      d="M15.5 17H8.5C7.12 17 6 15.88 6 14.5V11C6 8.24 8.24 6 11 6H13C15.76 6 18 8.24 18 11V14.5C18 15.88 16.88 17 15.5 17Z"
+                      stroke="currentColor"
+                      strokeWidth="1.7"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    <path d="M12 3.8V6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+                    <path d="M10 19.2C10.35 20.05 11.1 20.6 12 20.6C12.9 20.6 13.65 20.05 14 19.2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+                  </svg>
+                  <span className="aiera-nav__notify-dot" />
+                </button>
+
+                {isNotificationOpen && (
+                  <div className="aiera-nav__notify-panel">
+                    <ul className="aiera-nav__notify-list">
+                      {NOTIFICATIONS.map((item) => (
+                        <li key={item.id} className="aiera-nav__notify-item">
+                          <span className="aiera-nav__notify-icon" aria-hidden="true">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                              <path
+                                d="M15.5 17H8.5C7.12 17 6 15.88 6 14.5V11C6 8.24 8.24 6 11 6H13C15.76 6 18 8.24 18 11V14.5C18 15.88 16.88 17 15.5 17Z"
+                                stroke="currentColor"
+                                strokeWidth="1.7"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                              />
+                              <path d="M12 3.8V6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+                            </svg>
+                          </span>
+                          <div>
+                            <p className="aiera-nav__notify-title">{item.title}</p>
+                            <span className="aiera-nav__notify-time">{item.time}</span>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
               <div className="aiera-nav__profile-area" ref={profileMenuRef}>
                 <button
                   type="button"
                   className="aiera-nav__user aiera-nav__user-button"
                   aria-label="Open profile menu"
                   aria-expanded={isProfileMenuOpen}
-                  onClick={() => setIsProfileMenuOpen((value) => !value)}
+                  onClick={() => {
+                    setIsProfileMenuOpen((value) => !value);
+                    setIsNotificationOpen(false);
+                  }}
                 >
                   {userInitial}
                 </button>
@@ -690,7 +916,6 @@ export default function Navbar() {
           ) : (
             <>
               <Link href="/signin" className="aiera-nav__signin">Sign in</Link>
-              <Link href="/signup" className="aiera-nav__cta">Sign up</Link>
             </>
           )}
 

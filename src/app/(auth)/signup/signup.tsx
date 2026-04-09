@@ -56,6 +56,22 @@ async function signUpApi(data: Omit<SignUpFields, "confirm" | "agree">): Promise
   });
 }
 
+function getPostAuthRedirectPath(user: AuthUser): string {
+  if (user.role === Role.STUDENT) {
+    return "/";
+  }
+
+  if (user.role === Role.INSTRUCTOR) {
+    return "/instructor/dashboard";
+  }
+
+  if (user.role === Role.ADMIN || user.role === Role.SUPER_ADMIN) {
+    return "/admin/dashboard";
+  }
+
+  return "/";
+}
+
 /* ─── validation ─── */
 function validateSignUp(f: SignUpFields): FieldErrors {
   const errs: FieldErrors = {};
@@ -441,7 +457,7 @@ function SignUpForm({ onSuccess, onNavigateSignIn }: SignUpProps) {
           return;
         }
 
-        router.push("/");
+        router.push(getPostAuthRedirectPath(user));
       }, 2000);
     },
   });
@@ -458,7 +474,7 @@ function SignUpForm({ onSuccess, onNavigateSignIn }: SignUpProps) {
   const isLoading = mutation.isPending;
   const serverError = mutation.error instanceof Error ? mutation.error.message : null;
   const handleGoogleSignIn = () => {
-    startGoogleSignIn();
+    startGoogleSignIn(`${window.location.origin}/`);
   };
 
   /* field state helpers */

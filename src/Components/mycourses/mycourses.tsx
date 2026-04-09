@@ -550,18 +550,21 @@ function CourseDetail({ course }: { course: Course }) {
         {/* CTA */}
         <div style={{ marginTop: 24, display: "flex", flexWrap: "wrap", gap: 10 }}>
           {!done ? (
-            <button style={{
-              display: "inline-flex", alignItems: "center", gap: 8,
-              padding: "12px 26px", borderRadius: 100,
-              background: course.accent, color: "#fff",
-              border: "none", cursor: "pointer", fontSize: "0.84rem", fontWeight: 700,
-              transition: "opacity 0.2s",
-            }}
-              onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.opacity = "0.85"; }}
-              onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.opacity = "1"; }}
+            <Link
+              href="/course-video"
+              style={{
+                display: "inline-flex", alignItems: "center", gap: 8,
+                padding: "12px 26px", borderRadius: 100,
+                background: course.accent, color: "#fff",
+                border: "none", cursor: "pointer", fontSize: "0.84rem", fontWeight: 700,
+                transition: "opacity 0.2s",
+                textDecoration: "none",
+              }}
+              onMouseEnter={(e) => { (e.currentTarget as HTMLAnchorElement).style.opacity = "0.85"; }}
+              onMouseLeave={(e) => { (e.currentTarget as HTMLAnchorElement).style.opacity = "1"; }}
             >
               ▶ Continue Learning
-            </button>
+            </Link>
           ) : (
             <button style={{
               display: "inline-flex", alignItems: "center", gap: 8,
