@@ -523,9 +523,12 @@ const css = `
 
   .aiera-nav__notify-area,
   .aiera-nav__notify-panel,
-  .aiera-nav__profile-area,
   .aiera-nav__profile-menu {
     display: none;
+  }
+
+  .aiera-nav__profile-area {
+    display: inline-flex;
   }
 }
 `;
@@ -552,6 +555,23 @@ type NotificationItem = {
   id: string;
   title: string;
   time: string;
+};
+
+const CLIENT_AUTH_COOKIE_NAMES = ["accessToken", "refreshToken", "better-auth.session_token"];
+
+const hasClientVisibleAuthCookie = (): boolean => {
+  if (typeof document === "undefined") {
+    return false;
+  }
+
+  const cookies = document.cookie;
+  if (!cookies) {
+    return false;
+  }
+
+  return CLIENT_AUTH_COOKIE_NAMES.some((cookieName) =>
+    cookies.includes(`${cookieName}=`)
+  );
 };
 
 const PROFILE_MENU_LINKS: ProfileMenuRoute[] = [
@@ -581,12 +601,21 @@ export default function Navbar() {
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
   const profileMenuRef = useRef<HTMLDivElement | null>(null);
   const notificationMenuRef = useRef<HTMLDivElement | null>(null);
+  const shouldRetryAuthBootstrapRef = useRef(false);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
     return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    const referrer = document.referrer.toLowerCase();
+    shouldRetryAuthBootstrapRef.current =
+      referrer.includes("google") ||
+      referrer.includes("/auth/login/google") ||
+      referrer.includes("/auth/google");
   }, []);
 
   // lock body scroll when mobile menu open
@@ -629,28 +658,45 @@ export default function Navbar() {
   }, [isNotificationOpen, isProfileMenuOpen]);
 
   const refetchCurrentUser = useCallback(async () => {
-    try {
-      const user = await getCurrentUser();
-      setIsAuthenticated(true);
-      setUserRole(user?.role ?? null);
-      if (user?.name) {
-        setUserName(user.name);
+    const maxAttempts = shouldRetryAuthBootstrapRef.current ? 3 : 1;
+
+    for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+      try {
+        const user = await getCurrentUser();
+        setIsAuthenticated(true);
+        setUserRole(user?.role ?? null);
+        if (user?.name) {
+          setUserName(user.name);
+        }
+        if (user?.email) {
+          setUserEmail(user.email);
+        }
+        const initial = user?.name?.trim()?.charAt(0)?.toUpperCase();
+        if (initial) {
+          setUserInitial(initial);
+        }
+        setIsAuthResolved(true);
+        shouldRetryAuthBootstrapRef.current = false;
+        return;
+      } catch {
+        if (attempt < maxAttempts - 1) {
+          await new Promise((resolve) => {
+            setTimeout(resolve, 350 * (attempt + 1));
+          });
+          continue;
+        }
+
+        const hasAuthCookie = hasClientVisibleAuthCookie();
+        setIsAuthenticated(hasAuthCookie);
+        setUserRole(null);
+        setUserName("QuickLearner User");
+        setUserEmail("user@quicklearner.com");
+        setUserInitial("U");
       }
-      if (user?.email) {
-        setUserEmail(user.email);
-      }
-      const initial = user?.name?.trim()?.charAt(0)?.toUpperCase();
-      if (initial) {
-        setUserInitial(initial);
-      }
-    } catch {
-      setIsAuthenticated(false);
-      setUserRole(null);
-      setUserName("QuickLearner User");
-      setUserEmail("user@quicklearner.com");
-      setUserInitial("U");
-    } finally {
+
       setIsAuthResolved(true);
+      shouldRetryAuthBootstrapRef.current = false;
+      return;
     }
   }, []);
 

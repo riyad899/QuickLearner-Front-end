@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import { useRouter } from "next/navigation";
 import TiltCard from "./TiltCard";
 import { useInView, useMultiLayerParallax } from "./hooks";
 
@@ -8,6 +9,7 @@ import { useInView, useMultiLayerParallax } from "./hooks";
 
 const COURSES = [
   {
+    slug: "ai-engineering-claude-api",
     tag: "New",
     tc: "new",
     name: "Build Websites with AI — Zero to Launch",
@@ -23,6 +25,7 @@ const COURSES = [
     enrollLabel: "Enroll for Free",
   },
   {
+    slug: "prompt-mastery",
     tag: "Popular",
     tc: "pop",
     name: "Prompt Engineering Masterclass",
@@ -39,6 +42,7 @@ const COURSES = [
     enrollLabel: "Enroll Now →",
   },
   {
+    slug: "ship-saas-claude",
     tag: "Live",
     tc: "live",
     name: "AI Product Strategy & Launch",
@@ -55,6 +59,7 @@ const COURSES = [
     enrollLabel: "Reserve Seat →",
   },
   {
+    slug: "llm-fine-tuning",
     tag: "New",
     tc: "new",
     name: "AI Image Generation for Designers",
@@ -71,6 +76,7 @@ const COURSES = [
     enrollLabel: "Enroll Now →",
   },
   {
+    slug: "voice-ai-engineering",
     tag: "Popular",
     tc: "pop",
     name: "LLM Fine-tuning & Deployment",
@@ -87,6 +93,7 @@ const COURSES = [
     enrollLabel: "Enroll Now →",
   },
   {
+    slug: "no-code-ai-apps",
     tag: "Live",
     tc: "live",
     name: "No-Code AI App Builder Bootcamp",
@@ -107,12 +114,17 @@ const COURSES = [
 
 export default function Courses() {
   const ref = useRef<HTMLDivElement>(null);
+  const router = useRouter();
   const vis = useInView(ref);
   const { bgY, midY, contentY } = useMultiLayerParallax(ref, {
     bg: 0.2,
     mid: 0.12,
     content: 0.05,
   });
+
+  const goToCourseDetails = (slug: string) => {
+    router.push(`/course/${slug}`);
+  };
 
   return (
     <section className="section" id="courses" ref={ref}>
@@ -150,8 +162,18 @@ export default function Courses() {
 
           return (
             <div
-              key={index}
+              key={course.slug}
               style={{ transform: `translate3d(0, ${cardOffset}px, 0)` }}
+              onClick={() => goToCourseDetails(course.slug)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  goToCourseDetails(course.slug);
+                }
+              }}
+              role="link"
+              tabIndex={0}
+              aria-label={`Open course details for ${course.name}`}
             >
               <TiltCard
                 className={`c-card sr sr-up${vis ? ` in delay-${index + 1}` : ""}`}
@@ -229,6 +251,7 @@ export default function Courses() {
                     {/* Enroll button */}
                     <button
                       className="c-enroll"
+                      onClick={() => goToCourseDetails(course.slug)}
                     >
                       {course.enrollLabel}
                     </button>
